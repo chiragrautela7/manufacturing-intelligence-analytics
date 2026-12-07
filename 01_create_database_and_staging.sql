@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS manufacturing_intelligence;
+USE manufacturing_intelligence;
+CREATE TABLE staging_production (record_id BIGINT, production_date DATE, plant_id VARCHAR(20), production_line VARCHAR(20), machine_id VARCHAR(20), product_id VARCHAR(20), shift_name VARCHAR(20), operator_id VARCHAR(20), planned_units INT, actual_units INT, good_units INT, defective_units INT, downtime_minutes DECIMAL(10,2), downtime_reason VARCHAR(60), machine_temperature_c DECIMAL(8,2), machine_vibration_mm_s DECIMAL(8,2), energy_consumption_kwh DECIMAL(10,2), ideal_cycle_time_min DECIMAL(8,2), operating_minutes DECIMAL(10,2), material_cost DECIMAL(12,2), labour_cost DECIMAL(12,2), overhead_cost DECIMAL(12,2), total_production_cost DECIMAL(12,2), scrap_cost DECIMAL(12,2));
+-- Import data/raw/automotive_manufacturing_raw.csv using MySQL Workbench Table Data Import Wizard.

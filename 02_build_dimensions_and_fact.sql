@@ -1,0 +1,15 @@
+USE manufacturing_intelligence;
+CREATE TABLE dim_plant (plant_key INT AUTO_INCREMENT PRIMARY KEY, plant_id VARCHAR(20) UNIQUE NOT NULL);
+CREATE TABLE dim_line (line_key INT AUTO_INCREMENT PRIMARY KEY, production_line VARCHAR(20) UNIQUE NOT NULL);
+CREATE TABLE dim_machine (machine_key INT AUTO_INCREMENT PRIMARY KEY, machine_id VARCHAR(20) UNIQUE NOT NULL);
+CREATE TABLE dim_product (product_key INT AUTO_INCREMENT PRIMARY KEY, product_id VARCHAR(20) UNIQUE NOT NULL);
+CREATE TABLE dim_shift (shift_key INT AUTO_INCREMENT PRIMARY KEY, shift_name VARCHAR(20) UNIQUE NOT NULL);
+CREATE TABLE dim_operator (operator_key INT AUTO_INCREMENT PRIMARY KEY, operator_id VARCHAR(20) UNIQUE NOT NULL);
+INSERT IGNORE INTO dim_plant(plant_id) SELECT DISTINCT plant_id FROM staging_production WHERE plant_id IS NOT NULL;
+INSERT IGNORE INTO dim_line(production_line) SELECT DISTINCT production_line FROM staging_production WHERE production_line IS NOT NULL;
+INSERT IGNORE INTO dim_machine(machine_id) SELECT DISTINCT machine_id FROM staging_production WHERE machine_id IS NOT NULL;
+INSERT IGNORE INTO dim_product(product_id) SELECT DISTINCT product_id FROM staging_production WHERE product_id IS NOT NULL;
+INSERT IGNORE INTO dim_shift(shift_name) SELECT DISTINCT shift_name FROM staging_production WHERE shift_name IS NOT NULL;
+INSERT IGNORE INTO dim_operator(operator_id) SELECT DISTINCT operator_id FROM staging_production WHERE operator_id IS NOT NULL;
+CREATE TABLE fact_production (record_id BIGINT PRIMARY KEY, production_date DATE NOT NULL, plant_key INT, line_key INT, machine_key INT, product_key INT, shift_key INT, operator_key INT, planned_units INT, actual_units INT, good_units INT, defective_units INT, downtime_minutes DECIMAL(10,2), energy_consumption_kwh DECIMAL(10,2), total_production_cost DECIMAL(12,2), scrap_cost DECIMAL(12,2), FOREIGN KEY(plant_key) REFERENCES dim_plant(plant_key), FOREIGN KEY(line_key) REFERENCES dim_line(line_key), FOREIGN KEY(machine_key) REFERENCES dim_machine(machine_key), FOREIGN KEY(product_key) REFERENCES dim_product(product_key), FOREIGN KEY(shift_key) REFERENCES dim_shift(shift_key), FOREIGN KEY(operator_key) REFERENCES dim_operator(operator_key));
+INSERT INTO fact_production SELECT s.record_id,s.production_date,p.plant_key,l.line_key,m.machine_key,pr.product_key,sh.shift_key,o.operator_key,s.planned_units,s.actual_units,s.good_units,s.defective_units,s.downtime_minutes,s.energy_consumption_kwh,s.total_production_cost,s.scrap_cost FROM staging_production s LEFT JOIN dim_plant p ON p.plant_id=s.plant_id LEFT JOIN dim_line l ON l.production_line=s.production_line LEFT JOIN dim_machine m ON m.machine_id=s.machine_id LEFT JOIN dim_product pr ON pr.product_id=s.product_id LEFT JOIN dim_shift sh ON sh.shift_name=s.shift_name LEFT JOIN dim_operator o ON o.operator_id=s.operator_id WHERE s.record_id IS NOT NULL;
